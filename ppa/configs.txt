@@ -1,0 +1,9 @@
+# NAME TOP CLK_NS PARAMS (comma-separated NAME=VALUE, or - for the defaults)
+rec_a16_d32_f16     mem_trace_recorder    2.0  AW=16,DW=32,FIFO_DEPTH=16
+rec_a16_d32_f512    mem_trace_recorder    2.5  AW=16,DW=32,FIFO_DEPTH=512,FIFO_OUT_REG=1
+rec_a32_d64_f16     mem_trace_recorder    2.0  AW=32,DW=64,FIFO_DEPTH=16
+rec_a32_d64_f512    mem_trace_recorder    2.5  AW=32,DW=64,FIFO_DEPTH=512,FIFO_OUT_REG=1
+rec_a32_d64_f512_l2 mem_trace_recorder    2.5  AW=32,DW=64,RD_LATENCY=2,FIFO_DEPTH=512,FIFO_OUT_REG=1
+play_a16_d32        mem_trace_player      2.0  AW=16,DW=32
+play_a32_d64        mem_trace_player      2.0  AW=32,DW=64
+play_rom_a16_d32    mem_trace_player_rom  2.5  AW=16,DW=32,ROM_ADDR_W=10,N_RECORDS=1024

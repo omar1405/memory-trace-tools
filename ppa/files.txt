@@ -1,0 +1,9 @@
+rtl/axis_fifo.v
+rtl/fifo_fwft_ctrl.v
+rtl/mem_trace_player.v
+rtl/mem_trace_player_rom.v
+rtl/mem_trace_recorder.v
+rtl/ram_sdp.v
+rtl/sync_fifo_ctrl.v
+rtl/sync_ram.v
+rtl/trace_rom.v
