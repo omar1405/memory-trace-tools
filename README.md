@@ -128,19 +128,23 @@ Three small algorithms run on a `TracedMemory` with fixed seeds. They show three
 <!-- PPA-TABLE:BEGIN -->
 | Config | Parameters | LUT | FF | BRAM | DSP | Fmax (MHz) | Dynamic power (mW) |
 |---|---|--:|--:|--:|--:|--:|--:|
-| `rec_a16_d32_f16` | AW=16, DW=32, FIFO_DEPTH=16 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `rec_a16_d32_f512` | AW=16, DW=32, FIFO_DEPTH=512, FIFO_OUT_REG=1 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `rec_a32_d64_f16` | AW=32, DW=64, FIFO_DEPTH=16 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `rec_a32_d64_f512` | AW=32, DW=64, FIFO_DEPTH=512, FIFO_OUT_REG=1 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `rec_a32_d64_f512_l2` | AW=32, DW=64, RD_LATENCY=2, FIFO_DEPTH=512, FIFO_OUT_REG=1 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `play_a16_d32` | AW=16, DW=32 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `play_a32_d64` | AW=32, DW=64 | n/a | n/a | n/a | n/a | n/a | n/a |
-| `play_rom_a16_d32` | AW=16, DW=32, ROM_ADDR_W=10, N_RECORDS=1024 | n/a | n/a | n/a | n/a | n/a | n/a |
+| `rec_a16_d32_f16` | AW=16, DW=32, FIFO_DEPTH=16 | 89 (34 as RAM) | 235 | 0 | 0 | 759 | 12 |
+| `rec_a16_d32_f512` | AW=16, DW=32, FIFO_DEPTH=512, FIFO_OUT_REG=1 | 73 | 193 | 1 | 0 | 637 | 14 |
+| `rec_a32_d64_f16` | AW=32, DW=64, FIFO_DEPTH=16 | 135 (64 as RAM) | 379 | 0 | 0 | 672 | 20 |
+| `rec_a32_d64_f512` | AW=32, DW=64, FIFO_DEPTH=512, FIFO_OUT_REG=1 | 89 | 289 | 1.5 | 0 | 507 | 22 |
+| `rec_a32_d64_f512_l2` | AW=32, DW=64, RD_LATENCY=2, FIFO_DEPTH=512, FIFO_OUT_REG=1 | 89 | 396 | 1.5 | 0 | 637 | 24 |
+| `play_a16_d32` | AW=16, DW=32 | 50 | 327 | 0 | 0 | 628 | 8 |
+| `play_a32_d64` | AW=32, DW=64 | 61 | 599 | 0 | 0 | 608 | 13 |
+| `play_rom_a16_d32` | AW=16, DW=32, ROM_ADDR_W=10, N_RECORDS=1024 | 63 | 299 | 2 | 0 | 527 | 9 |
 
-- **Vivado**: Vivado, part `xczu7ev-ffvc1156-2-e` (ZCU104), out-of-context, placed and routed. Fmax is the lowest of three limits: the worst logic path, 1 / (clock period − WNS); the minimum clock period of the cells used, from the pulse-width checks of the timing report (637 MHz for a RAMB36, 600 MHz for an UltraRAM); and the 775 MHz limit of the clock buffer (DS925, speed grade -2), which an out-of-context run does not contain. BRAM counts RAMB36 tiles (a RAMB18 is 0.5); UltraRAM blocks are listed beside it.
+- **Vivado**: Vivado 2025.2, part `xczu7ev-ffvc1156-2-e` (ZCU104), out-of-context, placed and routed. Fmax is the lowest of three limits: the worst logic path, 1 / (clock period − WNS); the minimum clock period of the cells used, from the pulse-width checks of the timing report (637 MHz for a RAMB36, 600 MHz for an UltraRAM); and the 775 MHz limit of the clock buffer (DS925, speed grade -2), which an out-of-context run does not contain. BRAM counts RAMB36 tiles (a RAMB18 is 0.5); UltraRAM blocks are listed beside it.
 - **Dynamic power** is Vivado's vectorless estimate at the constrained clock, so compare it between configurations, not against measurements.
 - n/a means the run is missing or failed. Raw tool reports are not committed; the parsed CSV files are in [`ppa/results/`](ppa/results/).
 <!-- PPA-TABLE:END -->
+
+![LUTs, flip-flops and Fmax per configuration](docs/img/ppa.png)
+
+All eight configurations meet their timing constraint. The recorder with a 16-entry FIFO keeps its records in LUT RAM and reaches 672 to 759 MHz. With a 512-entry FIFO the records move to block RAM, and the block RAM's own minimum clock period then sets the 637 MHz limit. The 64-bit recorder with a read latency of 1 is slower (507 MHz) because the read data goes from the tapped port into the record word and the FIFO in the same clock; a read latency of 2 adds the register that removes that path. The player is a counter, a compare and a few registers, so it runs above 600 MHz. The ROM player holds its 1,024 records of 58 bits in two block RAM tiles.
 
 ## Verification
 
